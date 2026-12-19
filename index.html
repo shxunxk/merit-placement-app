@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Merit · Campus placements</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#19253a;font:14px/1.5 "Segoe UI",sans-serif}header{background:white;border-bottom:1px solid #dee3ec}main,.bar{width:min(1140px,94%);margin:auto}.bar,.row,.spread,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.spread,.bar{justify-content:space-between}.bar{padding:16px 0}.brand{font-size:25px;font-weight:750;letter-spacing:-1px}.mark{background:#5344db;color:white;padding:4px 10px;border-radius:10px;margin-right:8px}nav{background:#f2f3f8;padding:4px;border-radius:11px;gap:3px}button,select,input{font:inherit;color:inherit;background:white;border:1px solid #dce0ea;padding:9px 14px;border-radius:8px;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#5746dd;color:#5142d3}button:disabled{opacity:.42;cursor:default}nav button{background:none;border:0;color:#626d82}nav .on{background:white;color:#5142d3;box-shadow:0 1px 4px #19253a20}.primary,.primary:hover{background:#5546d8;color:white;border-color:transparent}.small,small,p{color:#637188}small{font-size:13px}main{padding:32px 0 60px}h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:17px;letter-spacing:-.3px}.label{font-size:11px;font-weight:700;letter-spacing:1.4px;color:#6253dc;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}section,.card{background:white;border:1px solid #dfe4ed;border-radius:15px;padding:21px;min-width:0}section{margin-top:18px}.hero{background:#192642;color:white;padding:26px;gap:22px}.hero p{color:#c4cee4;max-width:650px;margin:6px 0}.hero h2{font-size:22px}.hero .label{color:#b7afff}.hero .primary{background:#beb8ff;color:#20195a;padding:12px 18px}.stat{font-size:29px;font-weight:650;display:block}.line{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #edf0f5}.line:first-child{border:none}.end{margin-left:auto}.badge{border-radius:18px;background:#e6f7ef;color:#127455;padding:4px 10px;font-size:12px;font-weight:600}.gray{background:#eef1f6;color:#617086}.purple{background:#eeeaff;color:#5741bc}.logo{display:grid;place-items:center;background:#e9f2ff;color:#1464b5;width:40px;height:40px;font-size:19px;font-weight:700;border-radius:11px}.l1{background:#e8f6db;color:#417413}.l2{background:#fff0df;color:#ba5600}.track{background:#edf0f5;height:6px;border-radius:6px;margin:12px 0 16px}.track div{height:100%;background:#6455dd;border-radius:6px}.controls{margin-top:16px}.mini{padding:5px 10px}.log{border-left:3px solid #c9c3ff;padding:4px 14px;margin-top:15px}.log div{padding:3px 0}form{margin-top:15px}input{width:155px}input[type=number]{width:100px}button:focus-visible{outline:3px solid #9990fa}@media(max-width:800px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr);gap:5px}.stats .card{padding:10px}.stat{font-size:22px}nav{order:3;width:100%}nav button{flex:1;padding:8px 4px}.line{flex-wrap:wrap}}
+</style><header id="head"></header><main id="app"></main>
+<script>
+const names=['Rahul','Priya','Amit','Neha','Rohan','Sneha'],ids=names.map((_,i)=>i)
+function job(name,role,pay,seats,rank){return {name,role,pay,seats,rank,live:false}}
+function match(s){
+ let a=ids.map(i=>s.lock[i]?s.a[i]:-1),next=s.jobs.map(()=>0),again=true
+ while(again){again=false
+ s.jobs.forEach((j,k)=>{
+ if(!j.live)return
+ while(a.filter(x=>x===k).length<j.seats && next[k]<j.rank.length){
+ let i=j.rank[next[k]++],p=s.pref[i]
+ if(!s.lock[i]&&p.includes(k)&&(a[i]<0||p.indexOf(k)<p.indexOf(a[i]))){a[i]=k;again=true}
+ }
+ })}
+ return a
+}
+function fresh(){
+ let s={jobs:[job('Infosys','Systems Engineer',6,3,[0,1,2,4,5,3]),job('Deloitte','Analyst',10,2,[0,3,1,4,2,5]),job('Microsoft','Software Engineer',18,1,[0,2,3,1,4,5])],pref:ids.map(()=>[2,1,0]),lock:ids.map(()=>false),a:ids.map(()=>-1),log:[],review:false}
+ launch(s,0);launch(s,1);return s
+}
+function title(s,k){return s.jobs[k]?.name||'Unplaced'}
+function update(s,msg){
+ const a=match(s),changes=ids.filter(i=>s.a[i]!==a[i]).map(i=>names[i]+' · '+title(s,s.a[i])+' → '+title(s,a[i]))
+ s.log.unshift({msg,changes});s.a=a
+}
+function launch(s,k){s.jobs[k].live=true;update(s,s.jobs[k].name+' results released')}
+let s=JSON.parse(localStorage.getItem('merit-demo1')||'null')||fresh(),tab=0,c=0,r=2
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const btn=(t,f,cl='',off=false)=>'<button class="'+cl+'" onclick="'+f+'" '+(off?'disabled':'')+'>'+t+'</button>'
+const tag=(t,cl='')=>'<span class="badge '+cl+'">'+t+'</span>'
+const choose=(arr,v,f)=>'<select onchange="'+f+';render()">'+arr.map((x,i)=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'
+function save(msg){if(msg)update(s,msg);render()}
+function release(k){launch(s,k);render()}
+function reset(empty){s=fresh();if(empty){s.jobs.forEach(j=>j.live=false);s.a.fill(-1);s.log=[]}r=2;c=0;tab=0;render()}
+function logo(k){return '<span class="logo l'+k+'">'+esc(s.jobs[k].name[0])+'</span>'}
+function info(k){let j=s.jobs[k];return logo(k)+'<div><h2>'+esc(j.name)+'</h2><small>'+esc(j.role)+' · ₹'+j.pay+' LPA</small></div>'}
+function status(i,k){
+ if(!s.pref[i].includes(k))return tag('Not applied','gray')
+ if(s.a[i]===k)return tag(s.lock[i]?'Locked':'Allocated')
+ if(s.lock[i])return tag('Locked elsewhere','gray')
+ if(!s.jobs[k].live)return tag('Pending','gray')
+ if(!s.jobs[k].rank.includes(i))return tag('Unranked','gray')
+ return s.a[i]>=0&&s.pref[i].indexOf(s.a[i])<s.pref[i].indexOf(k)?tag('Preferred offer held','gray'):tag('Waitlisted','purple')
+}
+function university(){
+ let n=s.a.filter(x=>x>=0).length,total=s.jobs.reduce((a,j)=>a+(j.live?j.seats:0),0),k=s.jobs.findIndex(j=>!j.live),last=s.log[0]
+ return '<div class="grid stats">'+[['Students placed',n+' / 6'],['Open seats in live drives',total-n],['Offers locked',s.lock.filter(Boolean).length]].map(([l,v])=>'<div class="card"><small>'+l+'</small><span class="stat">'+v+'</span></div>').join('')+'</div>'+
+ '<section class="hero spread"><div><div class="label">Allocation simulator · '+s.jobs.filter(j=>j.live).length+' of '+s.jobs.length+' drives live</div><h2>'+(k>=0?'Next up · '+esc(title(s,k)):'All results released')+'</h2><p>'+(k>=0?'Release the next ranked list to fill seats and move students to higher preferences.':'Try changing a student’s preferences or declining an offer in the Candidate portal.')+'</p></div>'+(k>=0?btn('Release '+esc(title(s,k))+' →','release('+k+')','primary'):btn('Replay from start','reset(true)'))+'</section>'+
+ '<div class="spread controls"><h2>Recruitment drives</h2>'+btn('Start before drive 1','reset(true)','mini')+'</div><div class="grid">'+s.jobs.map((j,k)=>{
+ let filled=s.a.filter(x=>x===k).length,held=j.rank.filter(i=>s.a[i]===k),backup=j.rank.find(i=>status(i,k).includes('Waitlisted'))
+ return '<div class="card"><div class="row">'+info(k)+'</div><div class="spread controls">'+tag(j.live?'Live':'Upcoming',j.live?'':'gray')+'<small>'+filled+' / '+j.seats+' filled</small></div><div class="track"><div style="width:'+100*filled/j.seats+'%"></div></div>'+held.map(i=>'<div class="line"><b>'+names[i]+'</b><span class="end">'+status(i,k)+'</span></div>').join('')+'<p>'+(j.live?'Next eligible · '+(names[backup]||'None'):'Awaiting results')+'</p><div class="controls">'+btn('View rankings →','r='+k+';tab=1;render()','mini')+'</div></div>'
+ }).join('')+'</div><section><h2>Allocation history</h2>'+(s.log.map((l,i)=>'<div class="log"><b>Round '+(s.log.length-i)+' · '+esc(l.msg)+'</b>'+ (l.changes.map(x=>'<div>'+esc(x)+'</div>').join('')||'<p>No allocation changes</p>')+'</div>').join('')||'No results yet')+'</section>'
+}
+function arrows(i,len,fn){return btn('↑',fn+'-1)','mini',!i)+btn('↓',fn+'1)','mini',i===len-1)}
+function move(a,i,d,msg){[a[i],a[i+d]]=[a[i+d],a[i]];save(msg)}
+function company(){
+ let j=s.jobs[r]
+ return '<section><div class="spread">'+choose(s.jobs.map(j=>j.name),r,'r=+this.value')+(j.live?tag('Results released'):btn('Release results','release(r)','primary'))+'</div><div class="row controls">'+info(r)+tag(j.seats+' seats','gray')+'</div><p class="controls">Rank qualified applicants before release. Only ranked students can receive offers. Released rankings are frozen.</p>'+
+ j.rank.map((i,m)=>'<div class="line"><small>#'+(m+1)+'</small><b>'+names[i]+'</b><span class="end">'+status(i,r)+'</span>'+(!j.live?arrows(m,j.rank.length,'move(s.jobs[r].rank,'+m+',')+btn('Remove','s.jobs[r].rank.splice('+m+',1);render()','mini'):'')+'</div>').join('')+
+ (j.live?'':ids.filter(i=>!j.rank.includes(i)&&s.pref[i].includes(r)).map(i=>btn('+ Rank '+names[i],'s.jobs[r].rank.push('+i+');render()')).join(''))+'</section><section><h2>Create a drive</h2><p>Students can apply from the Candidate portal. Rank applicants here before releasing results.</p><form class="row" onsubmit="createDrive(event)"><input required pattern=".*[^ ].*" maxlength="30" placeholder="Company" name="company"><input required maxlength="35" placeholder="Role" name="role"><label>₹ LPA <input required type="number" min=".1" step=".1" name="pay"></label><label>Seats <input required type="number" min="1" max="6" name="seats"></label><button class="primary">Create drive</button></form></section>'
+}
+function createDrive(e){e.preventDefault();let f=new FormData(e.target);r=s.jobs.push(job(f.get('company'),f.get('role'),+f.get('pay'),+f.get('seats'),[]))-1;render()}
+function withdraw(k){if(k===s.a[c]&&!confirm('Release this offer and rematch immediately? A replacement offer is not guaranteed.'))return;s.pref[c]=s.pref[c].filter(x=>x!==k);save(names[c]+' withdrew from '+title(s,k))}
+function candidate(){
+ let k=s.a[c],p=s.pref[c],locked=s.lock[c]
+ return '<section class="spread">'+choose(names,c,'c=+this.value')+'<div><small>'+(locked?'Final offer':'Current allocation')+'</small><h2>'+esc(title(s,k))+'</h2></div>'+(k>=0&&!locked?btn('Decline','withdraw('+k+')')+btn('Lock offer','lockOffer()','primary'):tag(locked?'Locked':'Seeking offer','gray'))+'</section><section><h2>My preferences</h2><p>First choice at the top. Changes immediately rematch all unlocked students. Withdrawing after release is permanent for this demo.</p>'+
+ p.map((x,m)=>'<div class="line"><b>'+(m+1)+'</b>'+info(x)+'<span class="end">'+status(c,x)+'</span>'+(locked?'':arrows(m,p.length,'move(s.pref[c],'+m+',').replaceAll(')',' ,names[c]+\' updated preferences\')')+btn('Withdraw','withdraw('+x+')','mini'))+'</div>').join('')+'</section><section><h2>Open applications</h2>'+(s.jobs.map((j,x)=>!locked&&!p.includes(x)&&!j.live?'<div class="line">'+info(x)+btn('Apply','s.pref[c].push('+x+');render()','end')+'</div>':'').join('')||'<p>No other drives available.</p>')+'</section>'
+}
+function lockOffer(){if(confirm('Keep this offer and stop all further upgrades until demo reset?')){s.lock[c]=true;save(names[c]+' locked '+title(s,s.a[c]))}}
+function render(){
+ localStorage.setItem('merit-demo1',JSON.stringify(s))
+ document.getElementById('head').innerHTML='<div class="bar"><div class="brand"><span class="mark">M</span>Merit</div><nav>'+['University','Company','Candidate'].map((t,i)=>btn(t,'tab='+i+';render()',tab===i?'on':'')).join('')+'</nav>'+btn('↻ Reset demo','reset(false)')+'</div>'
+ document.getElementById('app').innerHTML='<div class="label">Campus placements / Demo workspace</div><h1>'+['Placement overview','Recruiter workspace','Student workspace'][tab]+'</h1><p>'+['One offer per student · Preference-based upgrades · No 2× restriction','Manage ranked lists and publish drive results.','Choose the roles you want and manage your offer.'][tab]+'</p>'+[university,company,candidate][tab]()+'<p class="controls">Illustrative data · Saved in this browser · Reset restores the two-drive example and clears edits.</p>'
+}
+render()
+</script></html>
