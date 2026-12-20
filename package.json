@@ -1,0 +1,11 @@
+{
+  "name": "merit-placement-app",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node test.cjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1"
+  }
+}
