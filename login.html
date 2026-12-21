@@ -5,15 +5,49 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear
 main{background:white;border:1px solid #dddff0;box-shadow:0 20px 60px #19264210;border-radius:24px;padding:clamp(24px,5vw,54px);width:min(78vw,410px)}
 b{font-size:24px;letter-spacing:-1px}i{background:#5546d8;color:white;padding:5px 11px;border-radius:10px;font-style:normal}
 h1{letter-spacing:-1px;line-height:1.15;margin:40px 0 12px}p{color:#54617a;overflow-wrap:anywhere}button,select,input{width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:10px;border:1px solid #ccd1df;margin:6px 0 16px}button{background:#5546d8;color:white;font-weight:600;cursor:pointer;border:none}button:disabled{opacity:.55}#logout{background:#eef0fa;color:#363580}a{color:#5040cf;font-weight:600}footer{border-top:1px solid #eee;padding-top:18px;font-size:14px}#notice{color:#a03930}
+main{width:min(80vw,500px)} h1{margin:28px 0 10px}label{font-weight:600;display:block}input{font-weight:400}
+nav{display:flex;gap:6px;margin:18px 0 8px}nav button{background:#f2f3f8;color:#364560;font-size:14px;padding:12px 3px;border:1px solid transparent}
+nav button[aria-pressed=true]{color:#4536be;background:#efedff;border-color:#6656d9}
+[hidden]{display:none}small{display:block;color:#54617a;margin-bottom:12px}
+main.home{width:min(84vw,880px);padding:clamp(18px,4vw,36px)}
+.home #logout{float:right;width:auto;margin:0;padding:6px 14px}
+.welcome{margin:28px 0 20px;background:radial-gradient(circle at 95% 0%,#6056c6,transparent 49%),#192642;color:white;border-radius:18px;padding:clamp(22px,5vw,44px)}
+.welcome span{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#d8d5ff}
+.welcome h1{margin:14px 0;font-size:clamp(28px,5vw,44px);overflow-wrap:anywhere}
+.welcome p{color:#e1e5fa;margin:0;max-width:540px}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:16px}
+.panels section{border:1px solid #dde2ee;border-radius:16px;padding:20px}
+.panels h2{font-size:17px;margin:0}
+.panels p{font-size:15px;margin:10px 0}
+#status{color:#176453}
+#switcher{margin:0 0 18px;text-align:center;font-size:15px}
+#mode{width:auto;background:transparent;color:#5040cf;margin:0;padding:5px;font-weight:650}
+#mode:hover{text-decoration:underline}
+#login{background:white;color:#192642;border:1px solid #ccd1df}
+#details small{margin:0 0 8px}
+#details input{margin-bottom:10px}
+#notice:not(:empty){margin:8px 0 16px}
 </style>
-<main><b><i>M</i> Merit</b>
-<div id="guest"><h1>Campus placements</h1><p>Sign in to set up your Merit profile.</p>
-<button disabled id="login">Continue with Google</button></div>
-<div hidden id="account"><h1>Your profile</h1><p id="email"></p>
-<form id="profile"><label>I'm joining as<select id="role"><option>Candidate</option><option>Company</option><option>University</option></select></label>
-<label>Company or university<input id="org" required maxlength="100" pattern=".*[^ ].*"></label>
-<small>This saves your preferences only. Organization access requires separate approval.</small>
-<button>Save profile</button></form><button id="logout">Sign out</button></div>
-<p id="notice" role="status"></p>
-<footer><a href="/demo">Explore the placement simulator →</a><p>All three demo portals use sample data saved in this browser.</p></footer></main>
-<script src="/supabase.js"></script><script src="/auth.js"></script></html>
+<div id="workspace" hidden></div><main id="shell"><button hidden id="logout">Sign out</button><b><i>M</i> Merit</b>
+<div id="guest"><h1 id="heading">Sign in to Merit</h1><p id="subtitle">Choose how you’re joining campus placements.</p>
+<nav aria-label="Choose a role"><button>University</button><button>Candidate</button><button>Company</button></nav>
+<form hidden id="details">
+<label hidden id="person">Full name<input id="fullName" autocomplete="name" maxlength="100" placeholder="Your full name"></label>
+<template id="siteTemplate"><label id="site">Official website domain<input id="website" maxlength="253"></label></template>
+<label><span id="caption"></span><input type="email" required maxlength="254" autocomplete="email" id="email"></label>
+<small id="hint"></small>
+<label>Password<input id="password" type="password" required autocomplete="current-password"></label>
+<label hidden id="repeat">Confirm password<input id="confirm" type="password" autocomplete="new-password"></label>
+<button id="passwordLogin" type="submit" disabled>Sign in with email</button>
+<button id="login" type="button" disabled>Continue with Google</button></form>
+<p id="switcher"><span id="prompt">New to Merit?</span> <button type="button" id="mode">Create account</button></p></div>
+
+<div hidden id="account">
+<div class="welcome"><span id="portal"></span><h1 id="title"></h1><p id="intro"></p></div>
+<div class="panels">
+<section><h2>Your account</h2><p id="address"></p><p id="status"></p></section>
+<section><h2 id="preview"></h2><p>Try the placement simulator with sample data. Changes stay in this browser.</p><a id="launch" href="/demo">Open demo →</a></section>
+</div></div>
+<p id="notice" role="alert"></p>
+<footer id="foot"><a href="/?preview=university">Preview university workspace →</a><br><a href="/?preview=company">Preview company workspace →</a><br><a href="/?preview=candidate">Preview candidate workspace →</a><br><a href="/demo">Explore the placement simulator →</a><p>All three demo portals use sample data saved in this browser.</p></footer></main>
+<script src="/supabase.js"></script><script src="/hiring.js"></script><script src="/university.js"></script><script src="/company.js"></script><script src="/candidate.js"></script><script src="/auth.js?v=candidate"></script></html>

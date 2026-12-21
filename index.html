@@ -75,5 +75,6 @@ function render(){
  document.getElementById('head').innerHTML='<div class="bar"><div class="brand"><span class="mark">M</span>Merit</div><nav>'+['University','Company','Candidate'].map((t,i)=>btn(t,'tab='+i+';render()',tab===i?'on':'')).join('')+'</nav>'+btn('↻ Reset demo','reset(false)')+'</div>'
  document.getElementById('app').innerHTML='<div class="label">Campus placements / Demo workspace</div><h1>'+['Placement overview','Recruiter workspace','Student workspace'][tab]+'</h1><p>'+['One offer per student · Preference-based upgrades · No 2× restriction','Manage ranked lists and publish drive results.','Choose the roles you want and manage your offer.'][tab]+'</p>'+[university,company,candidate][tab]()+'<p class="controls">Illustrative data · Saved in this browser · Reset restores the two-drive example and clears edits.</p>'
 }
+if(typeof location!=='undefined')tab=({'#candidate':2,'#company':1})[location.hash]||0
 render()
 </script></html>

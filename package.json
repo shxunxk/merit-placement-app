@@ -3,9 +3,14 @@
   "private": true,
   "scripts": {
     "start": "node server.cjs",
-    "test": "node test.cjs"
+    "test": "node test.cjs && node login.test.cjs && node home.test.cjs && node hiring.test.cjs && node university.test.cjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.120.1"
+    "@supabase/supabase-js": "2.120.1",
+    "free-email-domains": "1.16.41",
+    "tldts": "7.6.10"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
   }
 }
